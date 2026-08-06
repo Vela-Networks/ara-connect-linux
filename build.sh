@@ -307,12 +307,20 @@ EOF
   # only change when the payload really changes. Three sources of nondeterminism:
   # file mtimes (build time), archive member order (directory walk order), and
   # the gzip header timestamp.
+  # bsdtar (macOS) and GNU tar (Linux) spell these differently, so pick per host.
+  # ustar format on both sides keeps the output identical wherever it is built:
+  # no pax extended headers, no xattrs.
+  if tar --version 2>/dev/null | grep -qi 'gnu tar'; then
+    TAR_FLAGS=(--format=ustar --owner=root:0 --group=root:0 --no-recursion
+               --no-xattrs --no-acls)
+  else
+    TAR_FLAGS=(--format ustar --uid 0 --gid 0 --uname root --gname root -n
+               --no-xattrs --no-mac-metadata --no-acls)
+  fi
   ( cd "$STAGE" \
     && find opt usr etc -exec touch -h -t 200001010000 {} + \
     && find opt usr etc -print | LC_ALL=C sort > "$BUILD/filelist-$ARCH" \
-    && COPYFILE_DISABLE=1 tar -cf - -n -T "$BUILD/filelist-$ARCH" \
-         --no-xattrs --no-mac-metadata --no-acls \
-         --uid 0 --gid 0 --uname root --gname root \
+    && COPYFILE_DISABLE=1 tar -cf - "${TAR_FLAGS[@]}" -T "$BUILD/filelist-$ARCH" \
        | gzip -n -9 > "$TAR" )
   log "  -> $TAR"
 done
