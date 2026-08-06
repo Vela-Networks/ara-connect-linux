@@ -1,0 +1,25 @@
+# Build scratch and outputs. Nothing here belongs in the repository: it contains
+# the Ara Connect application payload, which is distributed as a product, not as
+# source. Keeping it out is what lets this repo be public.
+build/
+dist/
+
+# Vendor installers / bundles, however they arrive
+*.exe
+*.dmg
+*.pkg
+*.app/
+*.asar
+*.deb
+*.pkg.tar.zst
+*.tar.gz
+*.zip
+
+# Keys and certificates must never be committed
+*.pem
+*.key
+*.crt
+*.p12
+*.pfx
+
+.DS_Store
