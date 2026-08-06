@@ -114,7 +114,9 @@ jobs:
               -e "s|^arch=.*|arch=('x86_64')|" \
               "$GITHUB_WORKSPACE/dist/aur/ara-connect-bin/PKGBUILD" > PKGBUILD
           chown -R build:build /tmp/pkg
-          su build -c 'cd /tmp/pkg && makepkg -f --noconfirm'
+          # --nodeps: this job only assembles the package. The runtime deps are
+          # still recorded in its metadata; they just need not be present here.
+          su build -c 'cd /tmp/pkg && makepkg -f --noconfirm --nodeps'
           # Regenerate .SRCINFO the supported way; the AUR rejects mismatches.
           su build -c 'cd /tmp/pkg && makepkg --printsrcinfo' > /tmp/pkg/.SRCINFO
           pacman -U --noconfirm --nodeps /tmp/pkg/*.pkg.tar.zst
