@@ -2,7 +2,6 @@
 
 Builds Linux packages for Ara Connect: `.deb` and Arch, amd64 and arm64.
 
-No app payload is committed here. You supply a released build and this repacks it.
 
 ## Build
 
